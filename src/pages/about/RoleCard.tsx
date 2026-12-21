@@ -38,6 +38,8 @@ export interface RoleMember {
   profile?: MemberProfile;
   /** Extra label/value rows for the profile popup, e.g. a candidate's proposer. */
   details?: { label: string; value: string }[];
+  /** A badge on the photo in place of the default one, e.g. 'Elected'. */
+  badge?: string;
 }
 
 interface MemberPhotoProps {
@@ -114,7 +116,9 @@ function RoleCard(props: RoleCardProps) {
         <span className='role-photo'>
           <MemberPhoto member={member} />
           {
-            member.isLead && member.wing !== 'P-Wing' && (
+            member.badge ? (
+              <span className='role-badge'>{member.badge}</span>
+            ) : member.isLead && member.wing !== 'P-Wing' && (
               <span className='role-badge'>Wing Head</span>
             )
           }

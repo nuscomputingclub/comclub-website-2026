@@ -13,6 +13,61 @@ import './index.css';
 // Everything on this page comes from the club's By-Election Standing Orders
 // (version of 8 Dec 2026) and the 48th UEC By-Elections briefing.
 
+// Results of the Vote of Confidence held on NUSync, 20 - 21 December 2026, as
+// counted by the By-Election Committee. Valid votes are Yes + No; Abstain is not a
+// valid vote. A candidate is elected with Yes from at least half of the valid votes.
+const RESULTS = {
+  validBallots: 16,
+  candidates: [
+    { name: 'Chakola Antony Dennis', yes: 12, no: 3, abstain: 1 },
+    { name: 'Chan Wei Guang', yes: 12, no: 3, abstain: 1 },
+  ],
+};
+
+function ByElectionResults() {
+  return (
+    <div className='mt-8'>
+      <h3 className='text-xl font-semibold'>Results</h3>
+      <p className='text-neutral-600 mt-2'>
+        Vote of Confidence, {RESULTS.validBallots} valid ballots.
+      </p>
+      <div className='overflow-x-auto mt-4'>
+        <table className='w-full text-left border-collapse'>
+          <thead>
+            <tr className='border-b border-neutral-300'>
+              <th className='py-2 pr-4'>Candidate</th>
+              <th className='py-2 pr-4 text-right'>Yes</th>
+              <th className='py-2 pr-4 text-right'>No</th>
+              <th className='py-2 pr-4 text-right'>Abstain</th>
+              <th className='py-2 pr-4 text-right'>% Yes</th>
+              <th className='py-2'>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RESULTS.candidates.map((c) => {
+              const valid = c.yes + c.no;
+              const share = valid === 0 ? 0 : c.yes / valid;
+              return (
+                <tr key={c.name} className='border-b border-neutral-200'>
+                  <td className='py-2 pr-4'>{c.name}</td>
+                  <td className='py-2 pr-4 text-right'>{c.yes}</td>
+                  <td className='py-2 pr-4 text-right'>{c.no}</td>
+                  <td className='py-2 pr-4 text-right'>{c.abstain}</td>
+                  <td className='py-2 pr-4 text-right'>{(share * 100).toFixed(1)}%</td>
+                  <td className='py-2 font-semibold'>{share >= 0.5 ? 'Elected' : 'Not elected'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className='text-neutral-500 text-sm mt-3'>
+        % Yes is Yes votes out of valid votes (Yes + No). Abstain votes are not counted as valid votes.
+      </p>
+    </div>
+  );
+}
+
 const SUBMIT_EMAIL = 'elections@nuscomputing.com';
 const NOMINATION_DEADLINE = '15 December 2026, 1200H';
 const PUBLICITY_PHRASE = 'NUS Students’ Computing Club EXCO Representative By-Elections';
@@ -117,30 +172,49 @@ const candidates: RoleMember[] = [
     proposer: 'Xavier Tham Chi Yin',
     seconder: 'Chakola Antony Dennis',
   },
-].map(({ img, proposer, seconder, ...candidate }) => ({
-  ...candidate,
-  details: [
-    { label: 'Running for', value: 'NUSSU EXCO Representative' },
-    { label: 'Proposed by', value: proposer },
-    { label: 'Seconded by', value: seconder },
-  ],
-  role: 'Candidate',
-  title: 'Candidate',
-  imgSrc: asset(`/elections/candidates/${img}`),
-  wing: '',
-  sectionIndex: 0,
-  isLead: false,
-}));
+].map(({ img, proposer, seconder, ...candidate }) => {
+  const result = RESULTS.candidates.find((c) => c.name === candidate.name);
+  const valid = result ? result.yes + result.no : 0;
+  const share = result && valid > 0 ? result.yes / valid : 0;
+  const elected = byElectionPhase() === 'closed' && share >= 0.5;
+
+  return {
+    ...candidate,
+    details: [
+      { label: elected ? 'Elected as' : 'Running for', value: 'NUSSU EXCO Representative' },
+      ...(elected ? [{ label: 'Result', value: `Elected with ${(share * 100).toFixed(1)}% Yes` }] : []),
+      { label: 'Proposed by', value: proposer },
+      { label: 'Seconded by', value: seconder },
+    ],
+    role: elected ? 'NUSSU EXCO Representative (elected)' : 'Candidate',
+    title: elected ? 'NUSSU EXCO Representative' : 'Candidate',
+    badge: elected ? 'Elected' : undefined,
+    imgSrc: asset(`/elections/candidates/${img}`),
+    wing: '',
+    sectionIndex: 0,
+    isLead: elected,
+  };
+});
 
 function ByElectionCandidates() {
   const [selected, setSelected] = useSelectedMember();
+  const closed = byElectionPhase() === 'closed';
 
   return (
     <div className='officers w-full px-5' id='candidates-section'>
-      <h1 className='mt-8 mb-3'>Candidates</h1>
+      <h1 className='mt-8 mb-3'>{closed ? 'Your New NUSSU EXCO Representatives' : 'Candidates'}</h1>
       <p className='text-neutral-500 text-lg text-center max-w-2xl mx-auto mb-8'>
-        There are 2 candidates for 2 seats, so a Vote of Confidence will be held. Each candidate is elected if
-        Yes votes make up at least half of the valid votes cast for them.
+        {closed ? (
+          <>
+            Both candidates were elected in the Vote of Confidence held on 20 - 21 December 2026.{' '}
+            <a href='#voting-section' className='underline'>See the full results.</a>
+          </>
+        ) : (
+          <>
+            There are 2 candidates for 2 seats, so a Vote of Confidence will be held. Each candidate is elected if
+            Yes votes make up at least half of the valid votes cast for them.
+          </>
+        )}
       </p>
       <ul className='by-election-committee'>
         {candidates.map((candidate) => (
@@ -368,6 +442,7 @@ function ByElections() {
             Results will be announced within 3 working days of voting and posted on this page.
           </li>
         </ol>
+        <ByElectionResults />
       </Section>
 
       <ByElectionCommittee />
