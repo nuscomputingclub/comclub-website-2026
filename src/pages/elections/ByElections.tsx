@@ -80,6 +80,7 @@ function ByElectionResults() {
                   <TableHead>Abstain</TableHead>
                   <TableHead>Valid Votes</TableHead>
                   <TableHead>Final Supporting Rate</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -96,6 +97,9 @@ function ByElectionResults() {
                       <TableCell>{valid}</TableCell>
                       <TableCell className={`${rate >= 50 ? 'text-green-500' : 'text-red-500'} font-semibold`}>
                         {rate.toFixed(2)}%
+                      </TableCell>
+                      <TableCell className={`${rate >= 50 ? 'text-yellow-500' : 'text-neutral-500'} font-semibold`}>
+                        {rate >= 50 ? 'Elected' : 'Not elected'}
                       </TableCell>
                     </TableRow>
                   );
@@ -308,17 +312,18 @@ function ByElections() {
     <section className='elections h-full gap-4'>
       <div className='flex flex-col items-center gap-3 px-5'>
         <h1 className='title'>48th NUSSU EXCO Representative By-Elections</h1>
-        <p className='text-neutral-500 text-xl text-center max-w-2xl'>
-          Two NUSSU Executive Committee (EXCO) Representatives for the NUS Students&apos; Computing Club.
-        </p>
-        <p className='text-lg text-center font-semibold text-primary max-w-2xl'>
-          {BY_ELECTION_STATUS[byElectionPhase()]}
-        </p>
-        <p className='text-center'>
-          <a href={asset(CLUB_STANDING_ORDERS)} target='_blank' rel='noopener noreferrer' className={linkClass}>
-            By-Election Standing Orders
-          </a>
-        </p>
+        {byElectionPhase() === 'closed' ? (
+          <p className='text-lg text-center font-semibold text-primary max-w-2xl'>
+            Voting closed on 21 December 2026.
+            <br />
+            <span className='text-[#e58e26] whitespace-nowrap'>Chakola Antony Dennis</span> and{' '}
+            <span className='text-[#e58e26] whitespace-nowrap'>Chan Wei Guang</span> were elected as NUSSU EXCO Representatives.
+          </p>
+        ) : (
+          <p className='text-lg text-center font-semibold text-primary max-w-2xl'>
+            {BY_ELECTION_STATUS[byElectionPhase()]}
+          </p>
+        )}
       </div>
 
       {byElectionPhase() === 'closed' && <ByElectionResults />}
