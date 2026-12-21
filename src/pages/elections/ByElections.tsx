@@ -1,7 +1,12 @@
 /* eslint-disable @stylistic/max-len */
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { asset } from '../../lib/asset';
+import {
+  Card, CardHeader, CardTitle, CardDescription, CardContent,
+} from '../../components/Card';
+import {
+  Table, TableHeader, TableRow, TableHead, TableBody, TableCell,
+} from '../../components/Table';
 import Timeline, { TimelineEvent } from './Timeline';
 import Footer from './Footer';
 import RoleCard, { RoleMember } from '../about/RoleCard';
@@ -26,44 +31,80 @@ const RESULTS = {
 
 function ByElectionResults() {
   return (
-    <div className='mt-8'>
-      <h3 className='text-xl font-semibold'>Results</h3>
-      <p className='text-neutral-600 mt-2'>
-        Vote of Confidence, {RESULTS.validBallots} valid ballots.
-      </p>
-      <div className='overflow-x-auto mt-4'>
-        <table className='w-full text-left border-collapse'>
-          <thead>
-            <tr className='border-b border-neutral-300'>
-              <th className='py-2 pr-4'>Candidate</th>
-              <th className='py-2 pr-4 text-right'>Yes</th>
-              <th className='py-2 pr-4 text-right'>No</th>
-              <th className='py-2 pr-4 text-right'>Abstain</th>
-              <th className='py-2 pr-4 text-right'>% Yes</th>
-              <th className='py-2'>Result</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RESULTS.candidates.map((c) => {
-              const valid = c.yes + c.no;
-              const share = valid === 0 ? 0 : c.yes / valid;
-              return (
-                <tr key={c.name} className='border-b border-neutral-200'>
-                  <td className='py-2 pr-4'>{c.name}</td>
-                  <td className='py-2 pr-4 text-right'>{c.yes}</td>
-                  <td className='py-2 pr-4 text-right'>{c.no}</td>
-                  <td className='py-2 pr-4 text-right'>{c.abstain}</td>
-                  <td className='py-2 pr-4 text-right'>{(share * 100).toFixed(1)}%</td>
-                  <td className='py-2 font-semibold'>{share >= 0.5 ? 'Elected' : 'Not elected'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className='text-neutral-500 text-sm mt-3'>
-        % Yes is Yes votes out of valid votes (Yes + No). Abstain votes are not counted as valid votes.
-      </p>
+    <div className='flex flex-col w-full space-y-4'>
+      <main className='grid grid-cols-1 gap-4 p-4 md:gap-8 md:p-10'>
+        <Card>
+          <CardHeader className='flex flex-row items-center justify-between pb-2 space-y-0'>
+            <div className='flex flex-col'>
+              <CardTitle className='text-base font-bold'>
+                48th NUSSU EXCO Representative By-Election Results
+              </CardTitle>
+              <CardDescription className='text-sm'>
+                Vote of Confidence held on NUSync, 20 - 21 December 2026
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className='flex flex-col gap-4'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <Card>
+                <CardHeader className='pb-2 space-y-0'>
+                  <CardTitle className='text-sm font-medium'>Valid Ballots</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className='text-2xl font-bold'>{RESULTS.validBallots}</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className='pb-2 space-y-0'>
+                  <CardTitle className='text-sm font-medium'>Total Candidates</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className='text-2xl font-bold'>{RESULTS.candidates.length}</div>
+                </CardContent>
+              </Card>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className='pb-2 space-y-0'>
+            <CardTitle className='text-base font-bold'>Results</CardTitle>
+          </CardHeader>
+          <CardContent className='p-2'>
+            <Table className='w-full table table-auto'>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>No.</TableHead>
+                  <TableHead>Candidate</TableHead>
+                  <TableHead>For</TableHead>
+                  <TableHead>Against</TableHead>
+                  <TableHead>Abstain</TableHead>
+                  <TableHead>Valid Votes</TableHead>
+                  <TableHead>Final Supporting Rate</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {RESULTS.candidates.map((c, index) => {
+                  const valid = c.yes + c.no;
+                  const rate = valid === 0 ? 0 : (c.yes / valid) * 100;
+                  return (
+                    <TableRow key={c.name}>
+                      <TableCell className='font-semibold'>{index + 1}</TableCell>
+                      <TableCell>{c.name}</TableCell>
+                      <TableCell>{c.yes}</TableCell>
+                      <TableCell>{c.no}</TableCell>
+                      <TableCell>{c.abstain}</TableCell>
+                      <TableCell>{valid}</TableCell>
+                      <TableCell className={`${rate >= 50 ? 'text-green-500' : 'text-red-500'} font-semibold`}>
+                        {rate.toFixed(2)}%
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 }
@@ -188,11 +229,10 @@ const candidates: RoleMember[] = [
     ],
     role: elected ? 'NUSSU EXCO Representative (elected)' : 'Candidate',
     title: elected ? 'NUSSU EXCO Representative' : 'Candidate',
-    badge: elected ? 'Elected' : undefined,
     imgSrc: asset(`/elections/candidates/${img}`),
     wing: '',
     sectionIndex: 0,
-    isLead: elected,
+    isLead: false,
   };
 });
 
@@ -202,13 +242,10 @@ function ByElectionCandidates() {
 
   return (
     <div className='officers w-full px-5' id='candidates-section'>
-      <h1 className='mt-8 mb-3'>{closed ? 'Your New NUSSU EXCO Representatives' : 'Candidates'}</h1>
+      <h1 className='mt-8 mb-3'>{closed ? 'NUSSU EXCO Representatives' : 'Candidates'}</h1>
       <p className='text-neutral-500 text-lg text-center max-w-2xl mx-auto mb-8'>
         {closed ? (
-          <>
-            Both candidates were elected in the Vote of Confidence held on 20 - 21 December 2026.{' '}
-            <a href='#voting-section' className='underline'>See the full results.</a>
-          </>
+          <>Elected in the by-election held on 20 - 21 December 2026.</>
         ) : (
           <>
             There are 2 candidates for 2 seats, so a Vote of Confidence will be held. Each candidate is elected if
@@ -270,13 +307,9 @@ function ByElections() {
   return (
     <section className='elections h-full gap-4'>
       <div className='flex flex-col items-center gap-3 px-5'>
-        <Link to='/elections' className='text-sm text-neutral-500 hover:text-primary'>
-          &larr; Back to Elections
-        </Link>
         <h1 className='title'>48th NUSSU EXCO Representative By-Elections</h1>
         <p className='text-neutral-500 text-xl text-center max-w-2xl'>
-          Two NUSSU Executive Committee (EXCO) Representatives will be elected from
-          the NUS Students&apos; Computing Club.
+          Two NUSSU Executive Committee (EXCO) Representatives for the NUS Students&apos; Computing Club.
         </p>
         <p className='text-lg text-center font-semibold text-primary max-w-2xl'>
           {BY_ELECTION_STATUS[byElectionPhase()]}
@@ -287,6 +320,8 @@ function ByElections() {
           </a>
         </p>
       </div>
+
+      {byElectionPhase() === 'closed' && <ByElectionResults />}
 
       <ByElectionCandidates />
 
@@ -442,7 +477,6 @@ function ByElections() {
             Results will be announced within 3 working days of voting and posted on this page.
           </li>
         </ol>
-        <ByElectionResults />
       </Section>
 
       <ByElectionCommittee />

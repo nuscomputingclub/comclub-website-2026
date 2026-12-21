@@ -5,7 +5,6 @@ import {
   Article,
   ByElections,
   Candidates,
-  Elections,
   Events,
   Feedback,
   Home,
@@ -47,7 +46,7 @@ function App() {
             <Route path='/feedback' element={<Feedback />} />
             <Route path='/candidates' element={<Candidates />} />
             <Route path='/elections'>
-              <Route path='' element={<Elections />} />
+              <Route path='' element={<ByElections />} />
               <Route path='by-elections' element={<ByElections />} />
               <Route path='candidates' element={<Navigate to='/candidates' replace />} />
             </Route>

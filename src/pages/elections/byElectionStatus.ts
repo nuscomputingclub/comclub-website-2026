@@ -40,6 +40,6 @@ export const BY_ELECTION_STATUS: Record<ByElectionPhase, string> = {
   campaigning: 'Nominations closed on 15 December 2026, 1200H. '
     + 'Voting will be held on NUSync from 20 to 21 December 2026.',
   voting: 'Voting is open on NUSync until 21 December 2026.',
-  closed: 'Voting has closed. Chakola Antony Dennis and Chan Wei Guang have been elected as '
-    + 'NUSSU EXCO Representatives. Full results are on the by-elections page.',
+  closed: 'Voting closed on 21 December 2026. Chakola Antony Dennis and Chan Wei Guang were elected '
+    + 'as NUSSU EXCO Representatives.',
 };
