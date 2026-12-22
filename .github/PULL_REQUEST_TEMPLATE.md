@@ -1,22 +1,13 @@
-**what this does**
+**What this does**
 
-**fixes**
-link the issue, like: closes #12
+closes #
 
-**what i changed**
--
+**How I tested it**
 
-**how i tested it**
--
+**Before and after**
+Screenshots, if anything looks different
 
-**before / after**
-screenshots if anything looks different
-
-**how i used ai**
-which tools, for what, and one thing it got wrong. "didn't use any" is fine too
-
-**checklist**
-- [ ] it runs locally (`npm run dev`)
-- [ ] i checked it at phone size
-- [ ] no secrets, passwords or `.env` files in this pr
-- [ ] i pinged @Jay-Jay-Tee in the description
+**Checklist**
+- [ ] It runs locally, and `npm run lint` and `npm run build` pass
+- [ ] I checked it at phone size
+- [ ] No passwords, keys or personal details in this PR
