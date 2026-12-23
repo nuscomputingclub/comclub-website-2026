@@ -36,3 +36,17 @@
     shadow-lg
   ;
 }
+
+/* Icon link at the end of the desktop menu. */
+.navigation-menu-github {
+  @apply
+    inline-block
+    align-middle
+    text-2xl
+    text-primary
+    transition-transform
+    duration-100
+    ease-out
+    hover:scale-[1.15]
+  ;
+}
