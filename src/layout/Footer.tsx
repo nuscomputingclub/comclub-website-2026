@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaFacebookF,
+  FaGithub,
   FaInstagram,
   FaTelegramPlane,
   FaYoutube,
@@ -37,6 +38,11 @@ function Footer() {
       platform: 'LinkedIn',
       url: 'https://www.linkedin.com/company/nus-students-computing-club/',
       icon: FaLinkedinIn,
+    },
+    {
+      platform: 'GitHub',
+      url: 'https://github.com/nuscomputingclub',
+      icon: FaGithub,
     },
     {
       platform: 'Email',
@@ -93,6 +99,13 @@ function Footer() {
               <h5>Connect</h5>
               <Link to='/feedback'>Feedback</Link>
               <a href='mailto:connect@nuscomputing.com'>Email us</a>
+              <a
+                href='https://github.com/nuscomputingclub'
+                target='_blank'
+                rel='noreferrer'
+              >
+                Our projects <span aria-hidden='true'>&#8599;</span>
+              </a>
               <Link to='/privacy'>Privacy Policy</Link>
             </div>
 
