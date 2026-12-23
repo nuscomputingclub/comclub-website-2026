@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { IoMenu, IoClose } from 'react-icons/io5';
+import { FaGithub } from 'react-icons/fa';
 import { useOutsideClick } from '../../hooks/use-outside-click';
 import NavigationMenuItem from './NavigationMenuItem';
 import './NavigationMenu.css';
 import { MERCH_ENABLED } from '../lib/features';
+import { GITHUB_URL } from '../lib/github';
 
 function NavigationMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,6 +40,16 @@ function NavigationMenu() {
               />;
             })
         }
+        <a
+          href={GITHUB_URL}
+          target='_blank'
+          rel='noreferrer'
+          className='navigation-menu-github'
+          aria-label='Our projects on GitHub'
+          title='Our projects on GitHub'
+        >
+          <FaGithub aria-hidden='true' />
+        </a>
       </div>
 
       <div className='md:hidden relative' ref={menuRef}>
@@ -65,6 +77,15 @@ function NavigationMenu() {
                 />;
               })
           }
+          <a
+            href={GITHUB_URL}
+            target='_blank'
+            rel='noreferrer'
+            className='navigation-menu-item'
+            onClick={() => setIsOpen(false)}
+          >
+            GitHub
+          </a>
         </div>
       </div>
     </>
