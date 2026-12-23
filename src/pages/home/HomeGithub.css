@@ -1,0 +1,68 @@
+/* Not a <section>: the global section rule in home/index.css would make it 80vh tall. */
+.home-github {
+  @apply
+    px-4
+    py-14
+    sm:px-8
+    md:px-12
+    lg:px-20
+  ;
+}
+
+.home-github-panel {
+  @apply
+    flex
+    flex-col
+    items-start
+    gap-6
+    w-full
+    max-w-7xl
+    mx-auto
+    p-6
+    rounded-2xl
+    bg-primary
+    text-white
+    sm:p-10
+    lg:flex-row
+    lg:items-center
+  ;
+}
+
+.home-github-icon {
+  @apply
+    shrink-0
+    text-6xl
+  ;
+}
+
+.home-github-copy {
+  @apply
+    flex-1
+  ;
+}
+
+.home-github-copy h2 {
+  @apply
+    font-heading
+    font-bold
+    text-3xl
+  ;
+}
+
+.home-github-copy p {
+  @apply
+    mt-2
+    max-w-xl
+    font-body
+    text-lg
+    leading-relaxed
+  ;
+}
+
+.home-github-actions {
+  @apply
+    flex
+    flex-wrap
+    gap-3
+  ;
+}

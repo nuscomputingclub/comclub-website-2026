@@ -3,6 +3,7 @@ import './index.css';
 import EventsPreview from './EventsPreview';
 import Gallery from './Gallery';
 import HomeFeedback from './HomeFeedback';
+import HomeGithub from './HomeGithub';
 import HomeHero from './HomeHero';
 import HomeMerch from './HomeMerch';
 import NusPosts from './NusPosts';
@@ -27,6 +28,8 @@ function Home() {
       />
 
       {MERCH_ENABLED && <HomeMerch />}
+
+      <HomeGithub />
 
       <HomeFeedback />
     </div>
