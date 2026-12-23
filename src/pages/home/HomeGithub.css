@@ -6,63 +6,186 @@
     sm:px-8
     md:px-12
     lg:px-20
+    lg:py-20
   ;
 }
 
-.home-github-panel {
+/* The whole window is one link. Same chrome as the hero. */
+.home-github-window {
   @apply
-    flex
-    flex-col
-    items-start
-    gap-6
-    w-full
+    block
     max-w-7xl
     mx-auto
-    p-6
     rounded-2xl
-    bg-primary
-    text-white
-    sm:p-10
-    lg:flex-row
-    lg:items-center
+    border-2
+    border-outline
+    bg-white
+    overflow-hidden
+    drop-shadow-window
+    transition-transform
+    duration-200
+    ease-out
+    hover:-translate-x-1
+    hover:-translate-y-1
   ;
 }
 
-.home-github-icon {
+.home-github-title {
   @apply
-    shrink-0
-    text-6xl
+    flex
+    items-center
+    gap-2
+    ml-2
+    text-sm
+    text-slate-500
+    sm:absolute
+    sm:left-1/2
+    sm:-translate-x-1/2
+    sm:ml-0
   ;
 }
 
-.home-github-copy {
+.home-github-body {
   @apply
-    flex-1
+    p-3
+    sm:p-4
   ;
+  background: #0d1726;
 }
 
-.home-github-copy h2 {
-  @apply
-    font-heading
-    font-bold
-    text-3xl
-  ;
+.home-github-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(2px, 0.28vw, 4px);
 }
 
-.home-github-copy p {
-  @apply
-    mt-2
-    max-w-xl
-    font-body
-    text-lg
-    leading-relaxed
-  ;
+.home-github-grid--wide {
+  display: none;
 }
 
-.home-github-actions {
+@media (min-width: 768px) {
+  .home-github-grid--wide {
+    display: grid;
+  }
+
+  .home-github-grid--tall {
+    display: none;
+  }
+}
+
+/* Squares start empty and fill in from left to right. */
+.home-github-square {
+  aspect-ratio: 1;
+  border-radius: 18%;
+  background-color: #15233a;
+}
+
+.home-github-window.is-drawn .home-github-square {
+  background-color: var(--shade);
+  transition: background-color 350ms ease-out var(--delay);
+}
+
+/* Then the cursor leaves a trail that fades slowly. */
+.home-github-window.is-playful .home-github-square {
+  transition: background-color 1200ms ease-out;
+}
+
+.home-github-window.is-playful .home-github-square:hover {
+  background-color: #61afef;
+  transition-duration: 0ms;
+}
+
+.home-github-square--0 { --shade: #15233a; }
+.home-github-square--1 { --shade: #1a2d4b; }
+.home-github-square--2 { --shade: #20395f; }
+.home-github-square--3 { --shade: #2b4c7e; }
+.home-github-square--4 { --shade: #7cbdf3; }
+.home-github-square--5 { --shade: #a9d6f9; }
+.home-github-square--6 { --shade: #e6f3fe; }
+
+.home-github-foot {
   @apply
     flex
     flex-wrap
-    gap-3
+    items-center
+    gap-x-4
+    gap-y-3
+    px-5
+    py-3
+    border-t-2
+    border-outline
+    bg-[#f2f2f2]
+    text-sm
+    text-outline
+    sm:px-6
+    lg:flex-nowrap
   ;
+}
+
+.home-github-faces {
+  @apply
+    flex
+    flex-none
+    pl-2
+  ;
+}
+
+.home-github-faces>img {
+  @apply
+    w-9
+    h-9
+    -ml-2
+    rounded-full
+    border-2
+    border-[#f2f2f2]
+    bg-slate-300
+  ;
+}
+
+.home-github-text {
+  @apply
+    flex-1
+    min-w-[14rem]
+  ;
+}
+
+.home-github-text>b {
+  @apply
+    text-primary
+  ;
+}
+
+.home-github-text>span {
+  @apply
+    text-slate-500
+  ;
+}
+
+.home-github-more {
+  @apply
+    flex
+    flex-none
+    items-center
+    gap-2
+    font-bold
+    text-primary
+  ;
+}
+
+.home-github-more>svg {
+  @apply
+    transition-transform
+    duration-100
+  ;
+}
+
+.home-github-window:hover .home-github-more>svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-github-window,
+  .home-github-window .home-github-square {
+    transition: none !important;
+  }
 }

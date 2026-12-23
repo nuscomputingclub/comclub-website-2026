@@ -37,16 +37,32 @@
   ;
 }
 
-/* Icon link at the end of the desktop menu. */
+/* Badge at the end of the desktop menu. Tablets have no room for it. */
 .navigation-menu-github {
   @apply
-    inline-block
+    hidden
+    items-center
+    gap-2
+    px-4
+    py-2
+    rounded-full
     align-middle
-    text-2xl
-    text-primary
-    transition-transform
+    font-heading
+    text-base
+    text-white
+    bg-[#0d1726]
+    transition-all
     duration-100
     ease-out
-    hover:scale-[1.15]
+    hover:bg-primary
+    hover:scale-[1.05]
+    lg:inline-flex
+  ;
+}
+
+.navigation-menu-github>svg {
+  @apply
+    w-5
+    h-5
   ;
 }

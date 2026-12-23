@@ -14,6 +14,8 @@ function Home() {
     <div className='home'>
       <HomeHero />
 
+      <HomeGithub />
+
       <EventsPreview />
 
       <Gallery />
@@ -28,8 +30,6 @@ function Home() {
       />
 
       {MERCH_ENABLED && <HomeMerch />}
-
-      <HomeGithub />
 
       <HomeFeedback />
     </div>
