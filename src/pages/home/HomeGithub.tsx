@@ -2,173 +2,130 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import { GoArrowRight } from 'react-icons/go';
 import { formatDistanceToNow, parseISO } from 'date-fns';
-import {
-  fetchGithubStats,
-  GITHUB_ORG,
-  GITHUB_URL,
-  GithubStats,
-  SITE_REPO,
-} from '../../lib/github';
+import { GITHUB_URL } from '../../lib/github';
+import { pixelText } from './pixelText';
+import stats from './githubStats.json';
 import './HomeGithub.css';
 
-const TYPING_MS = 32;
-const AVATARS_SHOWN = 12;
+const FACES_SHOWN = 8;
+const DRAWING_MS = 2000;
 
-interface TerminalLine {
-  command: string;
-  output: string;
+/** The same "random" number every time for a given square, so the pattern never jumps around. */
+function scatter(row: number, column: number) {
+  const value = Math.sin(row * 127.1 + column * 311.7) * 43758.5453;
+  return value - Math.floor(value);
 }
 
-function terminalLines(stats: GithubStats | null): TerminalLine[] {
-  const lines = [
-    { command: 'whoami', output: 'the computing club tech team' },
-    {
-      command: `git clone ${GITHUB_ORG}/${SITE_REPO}`,
-      output: 'the site you\'re looking at right now',
-    },
-  ];
-  if (!stats) return lines;
+// Letters use the bright shades and the squares around them the dim ones, like a busy GitHub graph.
+// Squares touching a letter stay empty, so the words are easy to read.
+function shade(rows: boolean[][], row: number, column: number) {
+  const value = scatter(row, column);
+  if (rows[row][column]) return value > 0.6 ? 6 : value > 0.2 ? 5 : 4;
 
-  return [
-    ...lines,
-    {
-      command: 'git rev-list --count main',
-      output: `${stats.commits.toLocaleString('en-SG')} commits so far`,
-    },
-    {
-      command: 'git log -1 --format=%cr',
-      output: `last push ${formatDistanceToNow(parseISO(stats.lastPush), { addSuffix: true })}`,
-    },
-  ];
+  const isTouching = [-1, 0, 1].some((down) => (
+    [-1, 0, 1].some((across) => rows[row + down]?.[column + across])
+  ));
+  if (isTouching) return 0;
+  return value > 0.9 ? 3 : value > 0.75 ? 2 : value > 0.5 ? 1 : 0;
 }
 
-/** Types the commands out one by one, once the terminal is on screen. */
-function Terminal({ lines }: { lines: TerminalLine[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [typed, setTyped] = useState(0);
+function PixelGrid({ lines, margin, className }: {
+  lines: string[];
+  margin: number;
+  className: string;
+}) {
+  const rows = pixelText(lines, margin);
+  return (
+    <div
+      className={`home-github-grid ${className}`}
+      style={{ '--columns': rows[0].length } as React.CSSProperties}
+    >
+      {rows.map((row, y) => row.map((_, x) => (
+        <i
+          key={`${x}-${y}`}
+          className={`home-github-square home-github-square--${shade(rows, y, x)}`}
+          style={{ '--delay': `${x * 18 + scatter(x, y) * 260}ms` } as React.CSSProperties}
+        ></i>
+      )))}
+    </div>
+  );
+}
 
-  const total = lines.reduce((sum, { command }) => sum + command.length, 0);
+// Our GitHub, written the way people draw in their own GitHub graphs. Same window as the hero.
+function HomeGithub() {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [isDrawn, setIsDrawn] = useState(false);
+  const [isPlayful, setIsPlayful] = useState(false);
 
+  // The squares fill in once the window is on screen.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTyped(Infinity);
-      return undefined;
-    }
     const observer = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && setIsVisible(true),
-      { threshold: 0.4 },
+      ([entry]) => entry.isIntersecting && setIsDrawn(true),
+      { threshold: 0.35 },
     );
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
 
+  // After that they light up under the cursor.
   useEffect(() => {
-    if (!isVisible || typed >= total) return undefined;
-    const timer = setTimeout(() => setTyped(typed + 1), TYPING_MS);
+    if (!isDrawn) return undefined;
+    const timer = setTimeout(() => setIsPlayful(true), DRAWING_MS);
     return () => clearTimeout(timer);
-  }, [isVisible, typed, total]);
+  }, [isDrawn]);
 
-  // The untyped text is there but hidden, so the window never changes size.
-  let start = 0;
-  const rows = lines.map(({ command, output }) => {
-    const shown = Math.max(0, Math.min(command.length, typed - start));
-    const isStarted = typed >= start;
-    start += command.length;
-    return { command, output, shown, isStarted, isDone: shown === command.length };
-  });
-  const isFinished = typed >= total;
-
-  return (
-    <div className='home-github-terminal' ref={ref} aria-hidden='true'>
-      <div className='home-github-terminal-bar'>
-        <span className='home-hero-dots'>
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
-        <span>tech@nuscomputing: ~</span>
-      </div>
-      <div className='home-github-terminal-body'>
-        {rows.map(({ command, output, shown, isStarted, isDone }) => (
-          <div key={command}>
-            <p className={isStarted ? '' : 'invisible'}>
-              <b>$</b> {command.slice(0, shown)}
-              {isStarted && !isDone && <i className='home-github-cursor'></i>}
-              <span className='invisible'>{command.slice(shown)}</span>
-            </p>
-            <p className={isDone ? 'home-github-output' : 'invisible'}>{output}</p>
-          </div>
-        ))}
-        <p className={isFinished ? '' : 'invisible'}>
-          <b>$</b> <i className='home-github-cursor'></i>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-// Our GitHub org, shown off. The numbers and faces come live from GitHub, and the section still
-// works without them if GitHub can't be reached.
-function HomeGithub() {
-  const [stats, setStats] = useState<GithubStats | null>(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-    fetchGithubStats()
-      .then((result) => isCurrent && setStats(result))
-      .catch(() => undefined);
-    return () => {
-      isCurrent = false;
-    };
-  }, []);
-
-  const hiddenPeople = stats ? stats.people.length - AVATARS_SHOWN : 0;
+  const lastCommit = formatDistanceToNow(parseISO(stats.lastCommit), { addSuffix: true });
 
   return (
     <div className='home-github'>
-      <FaGithub className='home-github-mark' aria-hidden='true' />
-      <div className='home-github-inner'>
-        <div className='home-github-copy'>
-          <h2>Made by our own tech team</h2>
-          <h1>
-            <a href={GITHUB_URL} target='_blank' rel='noreferrer'>
-              <span>@</span>{GITHUB_ORG}
-            </a>
-          </h1>
-
-          {stats && (
-            <div className='home-github-people'>
-              <ul>
-                {stats.people.slice(0, AVATARS_SHOWN).map(({ name, avatar, url }) => (
-                  <li key={name}>
-                    <a href={url} target='_blank' rel='noreferrer' title={name}>
-                      <img src={avatar} alt={name} loading='lazy' />
-                    </a>
-                  </li>
-                ))}
-                {hiddenPeople > 0 && <li className='home-github-more'>+{hiddenPeople}</li>}
-              </ul>
-              <p>
-                <b>{stats.people.length}</b> people have worked on this site
-              </p>
-            </div>
-          )}
-
-          <a
-            href={GITHUB_URL}
-            target='_blank'
-            rel='noreferrer'
-            className='home-button home-button--light home-github-button'
-          >
+      <a
+        href={GITHUB_URL}
+        target='_blank'
+        rel='noreferrer'
+        ref={ref}
+        className={`home-github-window ${isDrawn ? 'is-drawn' : ''} ${isPlayful ? 'is-playful' : ''}`}
+      >
+        <div className='home-hero-bar'>
+          <span className='home-hero-dots' aria-hidden='true'>
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span className='home-github-title'>
             <FaGithub aria-hidden='true' />
-            See our GitHub
-            <GoArrowRight aria-hidden='true' />
-          </a>
+            github.com/nuscomputingclub
+          </span>
         </div>
 
-        <Terminal lines={terminalLines(stats)} />
-      </div>
+        <div className='home-github-body' aria-hidden='true'>
+          <PixelGrid lines={['HELLO WORLD']} margin={3} className='home-github-grid--wide' />
+          <PixelGrid lines={['HELLO', 'WORLD']} margin={2} className='home-github-grid--tall' />
+        </div>
+
+        <div className='home-github-foot'>
+          <span className='home-github-faces' aria-hidden='true'>
+            {stats.people.slice(0, FACES_SHOWN).map(({ name, id }) => (
+              <img
+                key={id}
+                src={`https://avatars.githubusercontent.com/u/${id}?s=80`}
+                title={name}
+                alt=''
+                loading='lazy'
+              />
+            ))}
+          </span>
+          <span className='home-github-text'>
+            <b>We build this site ourselves.</b>{' '}
+            <span>
+              {stats.people.length} people, {stats.commits} commits, last one {lastCommit}
+            </span>
+          </span>
+          <span className='home-github-more'>
+            See our GitHub
+            <GoArrowRight aria-hidden='true' />
+          </span>
+        </div>
+      </a>
     </div>
   );
 }
