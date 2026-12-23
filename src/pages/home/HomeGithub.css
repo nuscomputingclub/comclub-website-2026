@@ -1,68 +1,251 @@
-/* Not a <section>: the global section rule in home/index.css would make it 80vh tall. */
-.home-github {
+/* Not a <section>: the global section rule in home/index.css would make it 80vh tall.
+   .home .home-github beats the alternating grey background set there. */
+.home .home-github {
   @apply
+    relative
+    overflow-hidden
     px-4
-    py-14
+    py-16
+    text-white
     sm:px-8
     md:px-12
     lg:px-20
+    lg:py-24
   ;
+  background-color: #0d1726;
+  background-image:
+    radial-gradient(60rem 30rem at 85% 110%, rgba(97, 175, 239, 0.28), transparent 70%),
+    radial-gradient(40rem 24rem at 0% 0%, rgba(54, 84, 134, 0.65), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px;
 }
 
-.home-github-panel {
+/* GitHub's mark, huge and cropped, like the club's mark in the hero. */
+.home-github-mark {
   @apply
-    flex
-    flex-col
-    items-start
-    gap-6
-    w-full
+    absolute
+    pointer-events-none
+    opacity-[0.05]
+  ;
+  width: 46rem;
+  height: 46rem;
+  left: -14rem;
+  bottom: -20rem;
+}
+
+.home-github-inner {
+  @apply
+    relative
+    grid
+    items-center
+    gap-12
+    grid-cols-[minmax(0,1fr)]
     max-w-7xl
     mx-auto
-    p-6
-    rounded-2xl
-    bg-primary
-    text-white
-    sm:p-10
-    lg:flex-row
-    lg:items-center
+    xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]
   ;
 }
 
-.home-github-icon {
+.home-github-copy>h2 {
   @apply
-    shrink-0
-    text-6xl
+    font-subheading
+    text-2xl
+    text-[#bcdcf7]
+    sm:text-3xl
   ;
 }
 
-.home-github-copy {
-  @apply
-    flex-1
-  ;
-}
-
-.home-github-copy h2 {
-  @apply
-    font-heading
-    font-bold
-    text-3xl
-  ;
-}
-
-.home-github-copy p {
+.home-github-copy>h1 {
   @apply
     mt-2
-    max-w-xl
-    font-body
-    text-lg
-    leading-relaxed
+    font-heading
+    font-bold
+  ;
+  font-size: clamp(1.7rem, 8.6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+/* Beside the terminal there's less room for the name. */
+@media (min-width: 1280px) {
+  .home-github-copy>h1 {
+    font-size: clamp(3.8rem, 4.9vw, 4.4rem);
+  }
+}
+
+.home-github-copy>h1>a {
+  background: linear-gradient(90deg, #fff 0%, #9fd0f7 45%, #61afef 60%, #fff 100%) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 700ms cubic-bezier(0.05, 0.6, 0.4, 0.9);
+}
+
+.home-github-copy>h1>a:hover {
+  background-position: 100% 0;
+}
+
+.home-github-copy>h1 span {
+  @apply
+    text-highlight
   ;
 }
 
-.home-github-actions {
+.home-github-people {
+  @apply
+    mt-8
+  ;
+}
+
+.home-github-people ul {
   @apply
     flex
     flex-wrap
-    gap-3
+    pl-2
   ;
+}
+
+.home-github-people li {
+  @apply
+    -ml-2
+    mb-1
+  ;
+}
+
+.home-github-people img,
+.home-github-more {
+  @apply
+    w-11
+    h-11
+    rounded-full
+    border-2
+    border-[#0d1726]
+    bg-primary
+    sm:w-12
+    sm:h-12
+  ;
+}
+
+.home-github-people a {
+  @apply
+    relative
+    block
+    transition-transform
+    duration-100
+    ease-out
+    hover:z-10
+    hover:-translate-y-1.5
+    hover:scale-110
+  ;
+}
+
+.home-github-more {
+  @apply
+    flex
+    items-center
+    justify-center
+    text-sm
+    font-bold
+  ;
+}
+
+.home-github-people p {
+  @apply
+    mt-3
+    font-body
+    text-lg
+    text-white/80
+  ;
+}
+
+.home-github-people b {
+  @apply
+    text-white
+  ;
+}
+
+.home-github-button {
+  @apply
+    inline-flex
+    items-center
+    gap-3
+    mt-8
+  ;
+}
+
+.home-github-terminal {
+  @apply
+    w-full
+    min-w-0
+    rounded-2xl
+    border
+    border-white/20
+    bg-[#0a111d]/90
+    overflow-hidden
+  ;
+  box-shadow: 0 0 0 6px rgba(97, 175, 239, 0.08), 0 30px 80px -20px rgba(97, 175, 239, 0.45);
+}
+
+.home-github-terminal-bar {
+  @apply
+    flex
+    items-center
+    gap-3
+    p-3
+    border-b
+    border-white/10
+    text-sm
+    text-white/50
+  ;
+}
+
+.home-github-terminal-body {
+  @apply
+    flex
+    flex-col
+    gap-3
+    p-5
+    text-sm
+    leading-relaxed
+    text-white
+    sm:p-6
+    sm:text-base
+  ;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.home-github-terminal-body b {
+  @apply
+    text-[#00ca4e]
+  ;
+}
+
+.home-github-output {
+  @apply
+    text-[#9fd0f7]
+  ;
+}
+
+.home-github-cursor {
+  @apply
+    inline-block
+    w-2
+    h-4
+    align-text-bottom
+    bg-highlight
+  ;
+  animation: home-github-blink 1.1s steps(1) infinite;
+}
+
+@keyframes home-github-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-github-cursor {
+    animation: none;
+  }
 }
