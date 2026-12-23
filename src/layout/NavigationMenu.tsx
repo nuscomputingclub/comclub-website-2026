@@ -45,10 +45,9 @@ function NavigationMenu() {
           target='_blank'
           rel='noreferrer'
           className='navigation-menu-github'
-          aria-label='Our projects on GitHub'
-          title='Our projects on GitHub'
         >
           <FaGithub aria-hidden='true' />
+          GitHub
         </a>
       </div>
 
