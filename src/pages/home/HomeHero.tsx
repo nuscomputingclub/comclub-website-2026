@@ -1,18 +1,32 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { GoArrowRight } from 'react-icons/go';
 import { isBefore, parseISO, startOfDay } from 'date-fns';
 import { formatEventDate, latestEvents } from '../events/articlesData';
+import HeroTitle from './HeroTitle';
 import './HomeHero.css';
 import { asset } from '../../lib/asset';
 
 // Homepage hero: the club's name, big, in one large window (the site's window motif),
 // with the mission and links underneath and the newest event in the status bar.
 function HomeHero() {
+  const markRef = useRef<HTMLDivElement>(null);
   const [event] = latestEvents(1);
   const isUpcoming = event?.endDatetime
     ? !isBefore(startOfDay(parseISO(event.endDatetime)), startOfDay(new Date()))
     : false;
+
+  // The mark leans towards the cursor. The CSS smooths it out.
+  const leanMark = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'touch') return;
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    markRef.current?.style.setProperty('--lean-x', `${(event.clientX - left) / width - 0.5}`);
+    markRef.current?.style.setProperty('--lean-y', `${(event.clientY - top) / height - 0.5}`);
+  };
+  const restMark = () => {
+    markRef.current?.style.setProperty('--lean-x', '0');
+    markRef.current?.style.setProperty('--lean-y', '0');
+  };
 
   return (
     <section className='home-hero'>
@@ -26,10 +40,14 @@ function HomeHero() {
           <span className='home-hero-bar-title'>nuscomputing.com</span>
         </div>
 
-        <div className='home-hero-body'>
-          <img src={asset('/comclub_logo.png')} className='home-hero-mark' alt=''></img>
+        <div className='home-hero-body' onPointerMove={leanMark} onPointerLeave={restMark}>
+          <div
+            ref={markRef}
+            className='home-hero-mark'
+            style={{ '--mark': `url(${asset('/comclub_logo.png')})` } as React.CSSProperties}
+          ></div>
           <h2>NUS Students&#39;</h2>
-          <h1>Computing Club</h1>
+          <HeroTitle text='Computing Club' />
 
           <div className='home-hero-foot'>
             <p>
