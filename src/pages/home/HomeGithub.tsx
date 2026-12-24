@@ -115,10 +115,8 @@ function HomeGithub() {
             ))}
           </span>
           <span className='home-github-text'>
-            <b>We build this site ourselves.</b>{' '}
-            <span>
-              {stats.people.length} people, {stats.commits} commits, last one {lastCommit}
-            </span>
+            <b>{stats.commits} commits</b>{' '}
+            <span>by {stats.people.length} people, last one {lastCommit}</span>
           </span>
           <span className='home-github-more'>
             See our GitHub
