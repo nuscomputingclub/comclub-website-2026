@@ -9,6 +9,9 @@ export interface MemberSocials {
   website?: string;
 }
 
+/** How a member's quote is drawn in their profile popup. */
+export type QuoteStyle = 'terminal' | 'terminal-danger' | 'note' | 'zen' | 'quest' | 'fire' | 'clean' | 'lcd';
+
 export interface MemberProfile {
   displayName?: string;
   major?: string;
@@ -16,7 +19,7 @@ export interface MemberProfile {
   email?: string;
   quote?: string;
   quoteNote?: string;
-  quoteStyle?: 'terminal' | 'terminal-danger' | 'note' | 'zen' | 'quest' | 'fire' | 'clean';
+  quoteStyle?: QuoteStyle;
   /** BCP 47 language of the quote when it isn't English, e.g. 'ko'. */
   quoteLang?: string;
   /** English translation; when set, the quote gets a "See translation" toggle. */

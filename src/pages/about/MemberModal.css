@@ -503,6 +503,64 @@
   ;
 }
 
+/* Character LCD quote: a 20x4 display module on its circuit board. */
+.member-quote-lcd {
+  @apply
+    mt-3
+  ;
+}
+
+.member-quote-lcd>svg {
+  @apply
+    block
+    w-full
+    h-auto
+  ;
+  filter: drop-shadow(0 6px 14px rgba(11, 16, 32, 0.22));
+}
+
+.member-quote-lcd-board {
+  fill: #13203a;
+}
+
+.member-quote-lcd-pad {
+  fill: #b8923e;
+}
+
+.member-quote-lcd-hole {
+  fill: #070b14;
+}
+
+.member-quote-lcd-bezel {
+  fill: #05070d;
+}
+
+.member-quote-lcd-glass {
+  fill: #2148c9;
+}
+
+.member-quote-lcd pattern rect {
+  fill: rgba(255, 255, 255, 0.07);
+}
+
+.member-quote-lcd-lit {
+  fill: #eef4ff;
+}
+
+.member-quote-lcd-lit>path {
+  animation: member-lcd-print 1ms linear both;
+}
+
+@keyframes member-lcd-print {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 /* Fire quote. */
 .member-quote-fire {
   @apply
@@ -795,7 +853,8 @@
   .member-quote-caret,
   .member-quote-quest-caret,
   .member-quote-fire-word::before,
-  .member-quote-fire-embers>span {
+  .member-quote-fire-embers>span,
+  .member-quote-lcd-lit>path {
     animation: none;
   }
 }
