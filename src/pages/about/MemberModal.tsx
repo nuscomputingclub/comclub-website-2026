@@ -1,7 +1,8 @@
 /* eslint-disable @stylistic/max-len -- brand SVG paths are single long strings */
 import React, { useState } from 'react';
 import { GlobeAltIcon, MailIcon, TranslateIcon } from '@heroicons/react/solid';
-import { MemberPhoto, MemberProfile, MemberSocials, RoleMember } from './RoleCard';
+import { MemberPhoto, MemberProfile, MemberSocials, QuoteStyle, RoleMember } from './RoleCard';
+import QuoteLcd from './QuoteLcd';
 import './MemberModal.css';
 
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -67,7 +68,7 @@ function SocialIcon({ name }: { name: keyof MemberSocials }) {
 interface QuoteBodyProps {
   quote: string;
   note?: string;
-  style?: 'terminal' | 'terminal-danger' | 'note' | 'zen' | 'quest' | 'fire' | 'clean';
+  style?: QuoteStyle;
   lang?: string;
 }
 
@@ -254,6 +255,10 @@ function QuoteBody({ quote, note, style = 'terminal', lang }: QuoteBodyProps) {
         </span>
       </div>
     );
+  }
+
+  if (style === 'lcd') {
+    return <QuoteLcd quote={quote} lang={lang} />;
   }
 
   if (style === 'quest') {
